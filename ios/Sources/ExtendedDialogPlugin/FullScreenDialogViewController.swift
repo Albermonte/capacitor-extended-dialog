@@ -246,11 +246,9 @@ public class FullScreenDialogViewController: UIViewController {
         let previousHeight = preferredContentSize.height
         calculatePreferredContentSize()
 
-        if #available(iOS 16.0, *) {
-            if let sheet = sheetPresentationController,
-               abs(preferredContentSize.height - previousHeight) > 0.5 {
-                sheet.invalidateDetents()
-            }
+        if let sheet = sheetPresentationController,
+           abs(preferredContentSize.height - previousHeight) > 0.5 {
+            sheet.invalidateDetents()
         }
     }
 

@@ -16,9 +16,10 @@ npm run docgen         # Regenerate API docs in README.md
 
 ## Architecture
 
+- `cap sync` in `example/` rewrites the root `Package.swift` Capacitor dependency to `example/node_modules/@capacitor/ios` so the example resolves one Capacitor package. Never commit that rewrite; published `Package.swift` must keep `https://github.com/ionic-team/capacitor.git`.
 - iOS replacements must share one pending dismissal. Competing UIKit completions can overwrite `activeCall` and leave callers unresolved. Cancel superseded pending requests before presenting the newest one.
 
-This is a Capacitor 6 plugin providing native dialogs with Material 3 (Android) and Liquid Glass (iOS) styling.
+This is a Capacitor 9 plugin providing native dialogs with Material 3 (Android) and Liquid Glass (iOS) styling.
 
 ### TypeScript Layer (`src/`)
 - `definitions.ts` - Plugin API interfaces and types including `SheetOptions`, `SheetRow`, `SheetResult`
@@ -83,7 +84,7 @@ This is a Capacitor 6 plugin providing native dialogs with Material 3 (Android) 
   - `applyMessageStyle()` - Sets attributed message with custom font size via KVC (`attributedMessage` key)
   - `presentAlert()` - Configures popover for iPad (centered source rect, no arrow)
   - `presentFullScreen()` - Presents with `.fullScreen` modal style
-  - `presentBasicSheet()` - Presents with `.pageSheet`; iOS 16+ uses dynamic custom detent based on `preferredContentSize` (capped at 80% of container) with `.large()` fallback; iOS 15 uses `[.large()]` only; calls `loadViewIfNeeded()` before configuring detents; grabber visible
+  - `presentBasicSheet()` - Presents with `.pageSheet`; uses dynamic custom detent based on `preferredContentSize` (capped at 80% of container) with `.large()` fallback; calls `loadViewIfNeeded()` before configuring detents; grabber visible
   - `getTopViewController()` - Walks the presentation chain, skipping view controllers that are being dismissed or have no window (fixes presentation on dismissed controllers)
   - Sheet dialogs: sets `headerLogo` and `sheetRows` properties on `FullScreenDialogViewController` before presenting
 - `FullScreenDialogViewController.swift` - Full-screen dialog mode
@@ -159,7 +160,7 @@ When adding new style options, update these files:
 ### Key Dependencies
 - Android: Material Components (`com.google.android.material:material:1.12.0`)
 - iOS: UIKit with Liquid Glass button styling (iOS 26+ via `UIButton.Configuration.glass()` / `.prominentGlass()`), falls back to manual button styling on older iOS
-- iOS presentation: `.pageSheet` with custom detents requires iOS 16+ (falls back to `.large()` on iOS 15); `.fullScreen` works on iOS 13+
+- iOS presentation: minimum iOS 16 (Capacitor 9); `.pageSheet` uses custom detents
 
 ### References
 - [Material Design 3 Dialogs (Android)](https://github.com/material-components/material-components-android/blob/master/docs/components/Dialog.md) - Official M3 dialog implementation guide
