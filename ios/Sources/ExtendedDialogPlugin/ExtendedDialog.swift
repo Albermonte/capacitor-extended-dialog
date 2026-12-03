@@ -666,28 +666,19 @@ public struct DialogStyleOptions {
         // Trigger layout so preferredContentSize is computed before configuring detents
         viewController.loadViewIfNeeded()
 
-        if #available(iOS 16.0, *) {
-            if let sheet = viewController.sheetPresentationController {
-                // Use dynamic detent based on content height, capped at 80%
-                let customDetent = UISheetPresentationController.Detent.custom { context in
-                    let maxHeight = context.maximumDetentValue * 0.8
-                    let contentHeight = viewController.preferredContentSize.height
-                    if contentHeight > 0 {
-                        return min(contentHeight, maxHeight)
-                    }
-                    return maxHeight
+        if let sheet = viewController.sheetPresentationController {
+            // Use dynamic detent based on content height, capped at 80%
+            let customDetent = UISheetPresentationController.Detent.custom { context in
+                let maxHeight = context.maximumDetentValue * 0.8
+                let contentHeight = viewController.preferredContentSize.height
+                if contentHeight > 0 {
+                    return min(contentHeight, maxHeight)
                 }
-                sheet.detents = resizable ? [customDetent, .large()] : [customDetent]
-                sheet.prefersGrabberVisible = resizable
-                sheet.prefersScrollingExpandsWhenScrolledToEdge = false
+                return maxHeight
             }
-        } else if #available(iOS 15.0, *) {
-            if let sheet = viewController.sheetPresentationController {
-                // Fallback for iOS 15: use large detent to ensure content is visible
-                sheet.detents = resizable ? [.large()] : [.medium()]
-                sheet.prefersGrabberVisible = resizable
-                sheet.prefersScrollingExpandsWhenScrolledToEdge = false
-            }
+            sheet.detents = resizable ? [customDetent, .large()] : [customDetent]
+            sheet.prefersGrabberVisible = resizable
+            sheet.prefersScrollingExpandsWhenScrolledToEdge = false
         }
 
         present(viewController, from: topVC)
